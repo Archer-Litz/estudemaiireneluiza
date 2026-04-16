@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Federal: Plano Inclinado & Leis de Newton</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .theme-aot { color: #ef4444; border-color: #ef4444; } /* Red */
+        .theme-op { color: #3b82f6; border-color: #3b82f6; } /* Blue */
+        .theme-sc { color: #ec4899; border-color: #ec4899; } /* Pink */
+        .theme-mix { color: #a855f7; border-color: #a855f7; } /* Purple */
+        
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(5px);
+            background-color: #1e293b;
+        }
+        .correct-ans {
+            background-color: #064e3b !important;
+            border-color: #10b981 !important;
+        }
+        .wrong-ans {
+            background-color: #7f1d1d !important;
+            border-color: #ef4444 !important;
+        }
+        .math-block {
+            background-color: #1e293b;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-700 p-4 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-pink-500">
+                <i class="fas fa-atom mr-2 text-blue-400"></i>Física IF/ENEM
+            </h1>
+            <div id="score-display" class="hidden text-lg font-semibold text-slate-300">
+                Acertos: <span id="score-count" class="text-white">0</span>/10
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="max-w-3xl w-full">
+            
+            <!-- Start Screen -->
+            <div id="start-screen" class="bg-slate-800 p-8 rounded-xl shadow-2xl text-center border border-slate-700">
+                <h2 class="text-3xl font-bold mb-4 text-white">Simulado: Plano Inclinado e Atrito</h2>
+                <p class="text-slate-400 mb-6 text-lg">
+                    Prepare-se para o nível Federal! Resolva 10 questões desafiadoras envolvendo as Leis de Newton, decomposição de forças e atrito, mergulhando nos universos de <strong>Attack on Titan, One Piece e Sabrina Carpenter</strong>.
+                </p>
+                <div class="flex justify-center gap-4 mb-8 text-2xl">
+                    <i class="fas fa-skull text-red-500" title="Attack on Titan"></i>
+                    <i class="fas fa-ship text-blue-500" title="One Piece"></i>
+                    <i class="fas fa-microphone-alt text-pink-500" title="Sabrina Carpenter"></i>
+                </div>
+                <p class="text-sm text-slate-500 mb-6">Pegue papel, caneta e calculadora. Considere g = 10 m/s² a menos que indicado o contrário.</p>
+                <button onclick="startQuiz()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                    Iniciar Simulado <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-700 rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <div class="bg-slate-800 p-6 sm:p-8 rounded-xl shadow-2xl border border-slate-700 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="question-number" class="text-slate-400 font-semibold uppercase tracking-wider text-sm">Questão 1 de 10</span>
+                        <span id="theme-badge" class="px-3 py-1 rounded-full text-xs font-bold border">Tema</span>
+                    </div>
+
+                    <h3 id="question-text" class="text-xl sm:text-2xl font-medium mb-6 leading-relaxed">Texto da questão aqui...</h3>
+
+                    <div id="options-container" class="space-y-3 mb-6">
+                        <!-- Options will be injected here -->
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="feedback-area" class="hidden mb-6 p-4 rounded-lg bg-slate-900 border border-slate-700">
+                        <h4 id="feedback-title" class="font-bold text-lg mb-2"></h4>
+                        <div id="feedback-explanation" class="text-slate-300 text-sm leading-relaxed"></div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden bg-slate-100 text-slate-900 hover:bg-white font-bold py-2 px-6 rounded-lg shadow transition">
+                            Próxima <i class="fas fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden bg-slate-800 p-8 rounded-xl shadow-2xl text-center border border-slate-700">
+                <i class="fas fa-graduation-cap text-6xl text-blue-400 mb-4"></i>
+                <h2 class="text-3xl font-bold mb-2">Simulado Concluído!</h2>
+                <p class="text-slate-400 mb-6">Aqui está o seu desempenho:</p>
+                
+                <div class="flex justify-center items-center mb-8">
+                    <div class="relative w-32 h-32">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <path class="text-slate-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                            <path id="result-circle" class="text-blue-500" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                            <span id="final-score" class="text-3xl font-bold">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="result-message" class="text-xl font-medium mb-8 text-white"></p>
+
+                <button onclick="restartQuiz()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-full shadow transition">
+                    <i class="fas fa-redo mr-2"></i> Refazer Simulado
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Database de Questões (Nível Federal - Rigor Físico)
+        const questions = [
+            {
+                theme: "Attack on Titan",
+                themeClass: "theme-aot",
+                icon: "fas fa-skull",
+                text: "Eren, em sua forma de Titã (massa de 15.000 kg), está escorregando por uma rampa de cristal gigante recém-formada (considere atrito desprezível) inclinada a 30° em relação à horizontal. Qual é a aceleração da descida do Titã? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 30° = 0,5 e cos 30° ≈ 0,86)</span>",
+                options: ["10 m/s²", "8,6 m/s²", "5,0 m/s²", "15,0 m/s²", "0 m/s²"],
+                correct: 2,
+                explanation: "Em um plano inclinado sem atrito, a única força paralela ao plano responsável pela aceleração é a componente horizontal do Peso (P<sub>x</sub>). A massa do corpo não altera a aceleração final.<div class='math-block'>P<sub>x</sub> = m &middot; g &middot; sen(&theta;)<br>F<sub>resultante</sub> = m &middot; a &rarr; m &middot; a = m &middot; g &middot; sen(30°)<br>a = 10 &middot; 0,5<br><b>a = 5,0 m/s²</b></div>"
+            },
+            {
+                theme: "One Piece",
+                themeClass: "theme-op",
+                icon: "fas fa-ship",
+                text: "Zoro precisa empurrar um bloco retangular de Kairouseki (massa de 500 kg) rampa acima. A rampa possui inclinação de 45° em relação à horizontal. O coeficiente de atrito estático entre o bloco e a rampa é &mu;<sub>e</sub> = 0,4. Qual é a intensidade aproximada da força mínima que Zoro deve aplicar, paralela ao plano, para colocar o bloco na iminência do movimento para cima? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 45° = cos 45° = 0,7)</span>",
+                options: ["3.500 N", "1.400 N", "4.900 N", "2.100 N", "5.000 N"],
+                correct: 2,
+                explanation: "Para iniciar o movimento para cima, Zoro deve vencer tanto a componente do peso que puxa o bloco para baixo (P<sub>x</sub>) quanto a força de atrito estático máxima (F<sub>at</sub>) que se opõe ao movimento.<div class='math-block'>P<sub>x</sub> = m &middot; g &middot; sen(45°) = 500 &middot; 10 &middot; 0,7 = 3.500 N<br>N = P<sub>y</sub> = m &middot; g &middot; cos(45°) = 500 &middot; 10 &middot; 0,7 = 3.500 N<br>F<sub>at(máx)</sub> = &mu;<sub>e</sub> &middot; N = 0,4 &middot; 3.500 = 1.400 N<br><br>F<sub>mínima</sub> = P<sub>x</sub> + F<sub>at(máx)</sub> = 3.500 + 1.400<br><b>F = 4.900 N</b></div>"
+            },
+            {
+                theme: "Sabrina Carpenter",
+                themeClass: "theme-sc",
+                icon: "fas fa-microphone-alt",
+                text: "Durante sua turnê, Sabrina Carpenter (massa de 50 kg) realiza uma coreografia sobre uma plataforma inclinada a 37° em relação à horizontal. Ela permanece parada na plataforma graças ao atrito. Qual é a força Normal que a plataforma exerce sobre Sabrina? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 37° = 0,6, cos 37° = 0,8)</span>",
+                options: ["500 N", "400 N", "300 N", "800 N", "100 N"],
+                correct: 1,
+                explanation: "Em um plano inclinado, a Força Normal (N) equilibra a componente perpendicular do peso (P<sub>y</sub>) à superfície do plano, pois não há movimento nessa direção.<div class='math-block'>P = m &middot; g = 50 &middot; 10 = 500 N<br>N = P<sub>y</sub><br>P<sub>y</sub> = P &middot; cos(37°)<br>N = 500 &middot; 0,8<br><b>N = 400 N</b></div>"
+            },
+            {
+                theme: "Attack on Titan",
+                themeClass: "theme-aot",
+                icon: "fas fa-skull",
+                text: "Levi Ackerman (massa = 65 kg) fica sem gás em seu DMT e desliza telhado abaixo. O telhado tem uma inclinação acentuada de 60°. Sabendo que o coeficiente de atrito cinético entre suas botas e as telhas é de 0,2, qual é a Força Resultante que atua sobre Levi na direção do movimento? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 60° = 0,86, cos 60° = 0,5)</span>",
+                options: ["559 N", "65 N", "494 N", "650 N", "624 N"],
+                correct: 2,
+                explanation: "A Força Resultante (F<sub>R</sub>) é a diferença entre a força que puxa Levi para baixo (P<sub>x</sub>) e a força de atrito cinético (F<sub>at</sub>) que tenta segurá-lo.<div class='math-block'>P<sub>x</sub> = m &middot; g &middot; sen(60°) = 65 &middot; 10 &middot; 0,86 = 559 N<br>N = P<sub>y</sub> = m &middot; g &middot; cos(60°) = 65 &middot; 10 &middot; 0,5 = 325 N<br>F<sub>at</sub> = &mu;<sub>c</sub> &middot; N = 0,2 &middot; 325 = 65 N<br><br>F<sub>R</sub> = P<sub>x</sub> - F<sub>at</sub> = 559 - 65<br><b>F<sub>R</sub> = 494 N</b></div>"
+            },
+            {
+                theme: "One Piece",
+                themeClass: "theme-op",
+                icon: "fas fa-ship",
+                text: "Para escapar da Marinha, Franky usa o 'Coup de Burst' no navio Thousand Sunny, fazendo-o subir por uma enorme onda rígida e inclinada a 30° em relação ao mar horizontal. Considere o atrito entre o navio e a água desprezível. Se os motores aplicam uma força de propulsão constante de 100.000 N paralela à onda e o navio sobe com velocidade constante, qual é a massa do Thousand Sunny? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 30° = 0,5)</span>",
+                options: ["10.000 kg", "20.000 kg", "5.000 kg", "100.000 kg", "50.000 kg"],
+                correct: 1,
+                explanation: "De acordo com a Primeira Lei de Newton, se a velocidade é constante, a aceleração é zero e a Força Resultante é nula. Portanto, a força de propulsão equilibra exatamente a componente P<sub>x</sub> do peso.<div class='math-block'>F<sub>propulsão</sub> = P<sub>x</sub><br>100.000 = m &middot; g &middot; sen(30°)<br>100.000 = m &middot; 10 &middot; 0,5<br>100.000 = m &middot; 5<br>m = 100.000 / 5<br><b>m = 20.000 kg (20 toneladas)</b></div>"
+            },
+            {
+                theme: "Sabrina Carpenter",
+                themeClass: "theme-sc",
+                icon: "fas fa-microphone-alt",
+                text: "Uma caixa contendo os figurinos da Sabrina Carpenter desliza para baixo por uma rampa de metal de um caminhão, que forma um ângulo de 53° com a horizontal. O coeficiente de atrito cinético entre a caixa e a rampa é &mu;<sub>c</sub> = 0,25. Qual é a aceleração da caixa? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 53° = 0,8, cos 53° = 0,6)</span>",
+                options: ["8,0 m/s²", "1,5 m/s²", "9,5 m/s²", "6,5 m/s²", "5,0 m/s²"],
+                correct: 3,
+                explanation: "A equação fundamental da dinâmica para um corpo descendo um plano com atrito é F<sub>R</sub> = P<sub>x</sub> - F<sub>at</sub>. Note que a massa 'm' pode ser cortada da equação.<div class='math-block'>m &middot; a = (m &middot; g &middot; sen&theta;) - (&mu;<sub>c</sub> &middot; m &middot; g &middot; cos&theta;)<br>a = g &middot; (sen&theta; - &mu;<sub>c</sub> &middot; cos&theta;)<br>a = 10 &middot; (0,8 - 0,25 &middot; 0,6)<br>a = 10 &middot; (0,8 - 0,15)<br>a = 10 &middot; 0,65<br><b>a = 6,5 m/s²</b></div>"
+            },
+            {
+                theme: "Attack on Titan",
+                themeClass: "theme-aot",
+                icon: "fas fa-skull",
+                text: "Armin está puxando um carrinho carregado de Lanças do Trovão (massa total de 100 kg) rampa acima usando uma corda ideal, paralela ao plano. A rampa tem inclinação de 30° e não há atrito. Se o carrinho é puxado e sobe com velocidade constante, qual é o módulo da força de tração na corda? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 30° = 0,5)</span>",
+                options: ["1.000 N", "860 N", "500 N", "0 N", "100 N"],
+                correct: 2,
+                explanation: "Velocidade constante implica em Equilíbrio Dinâmico (Força Resultante = 0). A tração (T) que puxa para cima deve ser igual, em módulo, à força P<sub>x</sub> que tenta fazer o carrinho descer.<div class='math-block'>T = P<sub>x</sub><br>T = m &middot; g &middot; sen(30°)<br>T = 100 &middot; 10 &middot; 0,5<br>T = 1.000 &middot; 0,5<br><b>T = 500 N</b></div>"
+            },
+            {
+                theme: "One Piece",
+                themeClass: "theme-op",
+                icon: "fas fa-ship",
+                text: "Luffy avista um pedaço gigante de carne no topo de uma montanha escorregadia. O coeficiente de atrito estático entre as sandálias de Luffy e o chão da montanha é &mu;<sub>e</sub> = 0,75. Qual é a condição angular limite (ângulo máximo &theta;) da inclinação da montanha para que Luffy consiga ficar parado sem escorregar para baixo? <br><br><span class='text-sm text-slate-400'>(Dica teórica de plano inclinado)</span>",
+                options: ["sen &theta; = 0,75", "cos &theta; = 0,75", "tg &theta; = 0,75", "cotg &theta; = 0,75", "sec &theta; = 0,75"],
+                correct: 2,
+                explanation: "No limite do escorregamento, a força que puxa para baixo (P<sub>x</sub>) é exatamente igual à força de atrito estático máxima (F<sub>at(máx)</sub>).<div class='math-block'>P<sub>x</sub> = F<sub>at(máx)</sub><br>m &middot; g &middot; sen&theta; = &mu;<sub>e</sub> &middot; m &middot; g &middot; cos&theta;<br>Cortando (m &middot; g):<br>sen&theta; = &mu;<sub>e</sub> &middot; cos&theta;<br>&mu;<sub>e</sub> = sen&theta; / cos&theta;<br><b>&mu;<sub>e</sub> = tg &theta; &rarr; tg &theta; = 0,75</b></div>"
+            },
+            {
+                theme: "Sabrina Carpenter",
+                themeClass: "theme-sc",
+                icon: "fas fa-microphone-alt",
+                text: "Conservação de Energia no Plano: Sabrina desce um escorregador liso (sem atrito) em um parque de diversões. Ela parte do repouso do topo do escorregador, que está a 5 metros de altura do solo. Independentemente do ângulo de inclinação do escorregador, qual será a sua velocidade ao atingir o solo? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², despreze a resistência do ar)</span>",
+                options: ["5 m/s", "10 m/s", "25 m/s", "50 m/s", "100 m/s"],
+                correct: 1,
+                explanation: "Como não há forças dissipativas (atrito nulo), a Energia Mecânica se conserva. Toda a Energia Potencial Gravitacional (Epg) no topo se transforma em Energia Cinética (Ec) na base.<div class='math-block'>Epg<sub>(início)</sub> = Ec<sub>(fim)</sub><br>m &middot; g &middot; h = (m &middot; v²) / 2<br>Cortando a massa 'm':<br>g &middot; h = v² / 2<br>10 &middot; 5 = v² / 2<br>50 = v² / 2 &rarr; v² = 100<br><b>v = &radic;100 = 10 m/s</b></div>"
+            },
+            {
+                theme: "Crossover Épico",
+                themeClass: "theme-mix",
+                icon: "fas fa-star",
+                text: "Zoro (One Piece) usa uma corda ideal que passa por uma polia sem atrito para puxar um cristal de Titã de 40 kg (AoT) rampa acima. A rampa (do palco da Sabrina Carpenter) tem inclinação de 30° e coeficiente de atrito cinético &mu;<sub>c</sub> = 0,2. Se Zoro, do lado de fora da rampa, puxa a corda com uma força constante de 400 N, qual é a aceleração do cristal rampa acima? <br><br><span class='text-sm text-slate-400'>(Dados: g = 10 m/s², sen 30° = 0,5, cos 30° = 0,86)</span>",
+                options: ["2,50 m/s²", "1,55 m/s²", "3,28 m/s²", "5,00 m/s²", "4,10 m/s²"],
+                correct: 2,
+                explanation: "A força de Zoro (T = 400N) atua para cima. P<sub>x</sub> e o Atrito (F<sub>at</sub>) resistem ao movimento apontando para baixo da rampa.<div class='math-block'>P<sub>x</sub> = m &middot; g &middot; sen(30°) = 40 &middot; 10 &middot; 0,5 = 200 N<br>N = P<sub>y</sub> = 40 &middot; 10 &middot; 0,86 = 344 N<br>F<sub>at</sub> = &mu;<sub>c</sub> &middot; N = 0,2 &middot; 344 = 68,8 N<br><br>Equação de Newton para o bloco:<br>F<sub>R</sub> = T - P<sub>x</sub> - F<sub>at</sub> = m &middot; a<br>400 - 200 - 68,8 = 40 &middot; a<br>131,2 = 40 &middot; a<br>a = 131,2 / 40<br><b>a = 3,28 m/s²</b></div>"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        // Element Refs
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreCount = document.getElementById('score-count');
+        const progressBar = document.getElementById('progress-bar');
+        
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            scoreDisplay.classList.remove('hidden');
+            currentQuestion = 0;
+            score = 0;
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            
+            // Update UI texts
+            document.getElementById('question-number').innerText = `Questão ${currentQuestion + 1} de ${questions.length}`;
+            
+            const themeBadge = document.getElementById('theme-badge');
+            themeBadge.innerHTML = `<i class="${q.icon} mr-1"></i> ${q.theme}`;
+            themeBadge.className = `px-3 py-1 rounded-full text-xs font-bold border ${q.themeClass} bg-opacity-10`;
+            
+            document.getElementById('question-text').innerHTML = q.text;
+            
+            // Progress bar
+            const progress = ((currentQuestion) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Render options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-lg border border-slate-600 bg-slate-700/50 hover:bg-slate-700 text-slate-200 focus:outline-none';
+                btn.innerHTML = `<span class="font-bold mr-3 text-slate-400">${String.fromCharCode(65 + index)}.</span> ${opt}`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Hide feedback and next button
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            
+            // Disable all buttons
+            options.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-700', 'transform', 'hover:scale-105');
+                btn.style.opacity = '0.7';
+            });
+
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            // Check answer
+            if (selectedIndex === q.correct) {
+                btnElement.classList.add('correct-ans');
+                btnElement.style.opacity = '1';
+                score++;
+                updateScore();
+                feedbackTitle.innerHTML = '<i class="fas fa-check-circle text-emerald-500 mr-2"></i> Exato!';
+                feedbackTitle.className = "font-bold text-lg mb-2 text-emerald-400";
+            } else {
+                btnElement.classList.add('wrong-ans');
+                btnElement.style.opacity = '1';
+                options[q.correct].classList.add('correct-ans');
+                options[q.correct].style.opacity = '1';
+                feedbackTitle.innerHTML = '<i class="fas fa-times-circle text-red-500 mr-2"></i> Incorreto.';
+                feedbackTitle.className = "font-bold text-lg mb-2 text-red-400";
+            }
+
+            // Show explanation
+            feedbackExplanation.innerHTML = q.explanation;
+            feedbackArea.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateScore() {
+            scoreCount.innerText = score;
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            scoreDisplay.classList.add('hidden');
+
+            const percentage = (score / questions.length) * 100;
+            document.getElementById('final-score').innerText = `${percentage}%`;
+            
+            // Animate circle
+            const circle = document.getElementById('result-circle');
+            circle.setAttribute('stroke-dasharray', `${percentage}, 100`);
+
+            const msgEl = document.getElementById('result-message');
+            if (percentage === 100) {
+                msgEl.innerText = "Aprovação Garantida! Você é o Titã Fundador da Física! 👑";
+                msgEl.className = "text-xl font-bold mb-8 text-yellow-400";
+            } else if (percentage >= 70) {
+                msgEl.innerText = "Excelente! Haki da Observação afiado para o ENEM! 🌊";
+                msgEl.className = "text-xl font-bold mb-8 text-blue-400";
+            } else if (percentage >= 50) {
+                msgEl.innerText = "Foi na média, mas como a Sabrina diz: 'Please Please Please' estude um pouco mais os diagramas de força! 🎤";
+                msgEl.className = "text-xl font-bold mb-8 text-pink-400";
+            } else {
+                msgEl.innerText = "Precisa treinar mais o DMT... Volte para a base de treinamento e revise a decomposição de vetores! ⚔️";
+                msgEl.className = "text-xl font-bold mb-8 text-red-400";
+            }
+        }
+
+        function restartQuiz() {
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
